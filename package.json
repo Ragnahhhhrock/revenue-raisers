@@ -1,0 +1,10 @@
+{
+  "name": "revenue-raisers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx http-server -c-1 .",
+    "test": "node --test test/sim.test.js",
+    "balance": "node test/balance.js"
+  }
+}

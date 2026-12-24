@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Revenue Raisers</title>
+<meta name="claude:search" content="Revenue Raisers, a satirical mobile game about speed cameras. The player hides cameras beside a busy isometric road, fines passing drivers and moves on before word gets out. Flat, sunburnt suburban look with road-sign lettering. A tycoon-style browser game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#262c3d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div id="pins"></div>
+
+  <header id="hud">
+    <div id="limit" aria-label="Speed limit">60</div>
+    <div class="money">
+      <strong id="money">$0</strong>
+      <span id="target"></span>
+      <div class="bar"><i id="progress"></i></div>
+    </div>
+    <div id="clock" aria-label="Seconds left">90</div>
+  </header>
+
+  <footer id="tray">
+    <p id="ticker" aria-live="polite"></p>
+    <div id="cards"></div>
+  </footer>
+
+  <section id="panel" role="dialog" aria-labelledby="panel-title">
+    <div>
+      <h1 id="panel-title">Revenue Raisers</h1>
+      <div id="panel-body">
+        <p>Hide a camera, fine everyone, and move it before word gets out.</p>
+        <ul>
+          <li><b>Tap a marker</b> to put your camera there. The number is how fast people drive past.</li>
+          <li><b>More dots, sneakier spot.</b> Fewer drivers notice, and each fine is bigger.</li>
+          <li><b>The red ring fills</b> as drivers learn the spot. When it is full, they all slow down.</li>
+        </ul>
+      </div>
+      <button id="play">Start the day</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
