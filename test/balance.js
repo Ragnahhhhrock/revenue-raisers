@@ -1,15 +1,13 @@
 import { TARGETS } from '../js/sim.js';
-import { SPOTS } from '../js/road.js';
-import { newGame } from '../js/sim.js';
-import { playDay, players } from './players.js';
+import { places, playDay, players } from './players.js';
 
-console.log('Targets', TARGETS.join(' / '));
+const DAYS = Number(process.argv[2]) || 5;
+const spread = f => { const v = places.map(p => f(p.wagon)).sort((a, b) => a - b); return [0.1, 0.5, 0.9].map(q => v[Math.floor(v.length * q)].toFixed(2)).join(' '); };
+console.log('Targets', TARGETS.join(' / '), '| vision', spread(v => v.vision), '| hidden', spread(v => v.hidden));
 for (const [name, fn] of Object.entries(players)) {
-  const days = Array.from({ length: 20 }, (_, i) => playDay(fn, i + 1));
-  const mid = key => days.map(d => d[key]).sort((a, b) => a - b)[10];
+  const days = Array.from({ length: DAYS }, (_, i) => playDay(fn, i + 1));
+  const mid = key => days.map(d => d[key]).sort((a, b) => a - b)[DAYS >> 1];
   const money = days.map(d => d.money).sort((a, b) => a - b);
-  console.log(name.padEnd(28), `$${money[0]} / $${money[10]} / $${money[19]}`.padEnd(26),
+  console.log(name.padEnd(26), `$${money[0]} / $${mid('money')} / $${money.at(-1)}`.padEnd(28),
     'fines', mid('fines'), 'petty', mid('petty'), 'crashes', mid('crashes'));
 }
-const g = newGame(3);
-console.log(SPOTS.map(s => `${s.name} ${Math.round(g.spots[s.id].speed)} km/h`).join(', '));

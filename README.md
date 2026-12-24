@@ -1,6 +1,6 @@
 # Revenue Raisers
 
-A mobile-first isometric game about hiding speed cameras on a busy road.
+A mobile-first isometric game about hiding speed cameras in a busy city. It is satire: the only thing that counts is the money.
 
 - `npm start` serves the game (no build step, no dependencies).
 - `npm test` checks the simulation.
@@ -8,14 +8,18 @@ A mobile-first isometric game about hiding speed cameras on a busy road.
 
 ## Rules
 
-- A day lasts 90 seconds. Reach the target before it ends.
-- Cameras fine anyone over the 60 km/h limit. Sneakier spots multiply the fine and are noticed less.
-- Every fine teaches drivers about that spot. Once word is out they brake, so move the camera and let the spot cool down.
-- Extra cameras are paid for out of the revenue.
+- Scout the city while the clock is stopped, drag camera vehicles beside the roads, then start the day. A day and night last 144 seconds.
+- A camera fines anyone over the limit whom it can see for long enough. Trees, hedges, signs and buildings block its view.
+- Drivers who see a camera in time slow down. The same obstacles hide it from them, so the best spots block the approach but not the camera's own view.
+- Each fine teaches drivers about that place. Move on when the ring fills.
+- Night means less traffic, faster drivers and cameras that are harder to see.
+- More vehicles and a lower speed limit are paid for out of the revenue. Crashes are reported and never count.
 
 ## Layout
 
-- `js/road.js`: road shape and camera spots
-- `js/sim.js`: traffic, fines and driver awareness; no DOM, plain JSON state
-- `js/render.js`: canvas drawing
-- `js/main.js`: input, HUD and game loop
+- `js/city.js`: roads, crossings and scenery
+- `js/sight.js`: lines of sight, for cameras and for drivers
+- `js/sim.js`: traffic, fines and the day; no DOM, plain JSON state
+- `js/render.js`: canvas drawing, night lighting and flashes
+- `js/audio.js`: synthesised music and sound effects
+- `js/main.js`: input, read-outs and game loop

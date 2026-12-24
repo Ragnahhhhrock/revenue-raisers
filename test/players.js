@@ -1,40 +1,66 @@
-import { SPOTS } from '../js/road.js';
-import { STEP, buyCamera, newGame, dropLimit, place, step } from '../js/sim.js';
+import { BENDS } from '../js/city.js';
+import { problem, survey } from '../js/sight.js';
+import { DAY, STEP, TYPES, canUse, deploy, dropLimit, heatAt, move, newGame, spare, startDay, step } from '../js/sim.js';
 
-const free = g => SPOTS.filter(s => !g.cameras.some(c => c.spot === s.id));
-const worth = (g, s) => Math.max(0, g.spots[s.id].speed - g.limit + 25) * (1 - g.spots[s.id].heat) * s.sneak;
-const best = g => free(g).sort((a, b) => worth(g, b) - worth(g, a))[0];
+// A fixed sample of places to stand, surveyed once per vehicle.
+let seed = 99;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const places = [];
+while (places.length < 260) {
+  const x = -3 + rnd() * 32, y = -3 + rnd() * 38;
+  if (problem(x, y)) continue;
+  const view = survey(x, y, TYPES.wagon);
+  if (view.distance < 4.5) places.push({ x, y, wagon: view });
+}
+for (const p of places) for (const t of ['bin', 'van']) p[t] = survey(p.x, p.y, TYPES[t]);
+export { places };
+
+const styles = {
+  open: v => v.vision * (1 - v.hidden),
+  buried: v => (v.vision > 0.02 ? 1 - v.vision : 0) * v.hidden,
+  smart: v => Math.min(1, v.vision * 1.3) * v.hidden,
+};
+const pick = (g, type, style) => {
+  const free = places.filter(p => !g.cameras.some(c => Math.hypot(c.x - p.x, c.y - p.y) < 6));
+  const score = p => styles[style](p[type]) * (1 - heatAt(g, p.x, p.y));
+  return free.reduce((a, b) => score(b) > score(a) ? b : a);
+};
+
+const player = (style, { hot = 2, buy = false, cut = false } = {}) => g => {
+  for (const type of Object.keys(TYPES)) {
+    if (!(spare(g, type) > 0 || (buy && g.t < DAY * 0.5 && canUse(g, type)))) continue;
+    const p = pick(g, type, style);
+    deploy(g, type, p.x, p.y);
+  }
+  if (cut && g.t < DAY * 0.6) dropLimit(g);
+  // One thing at a time, like a person.
+  const cam = g.cameras.filter(c => heatAt(g, c.x, c.y) > hot).sort((a, b) => heatAt(g, b.x, b.y) - heatAt(g, a.x, a.y))[0];
+  if (cam) { const p = pick(g, cam.type, style); move(g, cam.id, p.x, p.y); }
+};
+
+const bendSpots = BENDS.map((b, i) => places.filter(p => p.wagon.views.some(v => v.road === 1))
+  .sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))
+  .slice(0, 8).sort((p, q) => p.wagon.hidden - q.wagon.hidden)[0]);
 
 export const players = {
   idle: () => {},
-  'worst spot, never moves': g => { if (!g.cameras[0].spot) place(g, 0, 'verge'); },
-  'one camera, never moves': g => { if (!g.cameras[0].spot) place(g, 0, 'hedge'); },
-  'buys cameras, never moves': g => {
-    buyCamera(g);
-    g.cameras.forEach((c, i) => { if (!c.spot) place(g, i, best(g).id); });
-  },
-  'one camera, moves when hot': g => move(g, 0.6),
-  'buys and moves lazily': g => { buyCamera(g); move(g, 0.85); },
-  'buys and moves well': g => { buyCamera(g); move(g, 0.5); },
-  'and drops the limit': g => { buyCamera(g); if (g.cameras.length > 1) dropLimit(g); move(g, 0.5); },
-  'cares about safety': g => {
-    buyCamera(g);
-    if (!g.cameras[0].spot) place(g, 0, 'bend1');
-    if (g.cameras[1] && !g.cameras[1].spot) place(g, 1, 'bend2');
-  },
+  'in the open, never moves': player('open'),
+  'buried, never moves': player('buried'),
+  'well hidden, never moves': player('smart'),
+  'in the open, moves': player('open', { hot: 0.5 }),
+  'well hidden, moves': player('smart', { hot: 0.5 }),
+  'and buys more': player('smart', { hot: 0.5, buy: true }),
+  'and cuts the limit': player('smart', { hot: 0.5, buy: true, cut: true }),
+  'cares about safety': g => bendSpots.forEach((p, i) => { if (g.cameras.length === i) deploy(g, 'wagon', p.x, p.y); }),
 };
 
-function move(g, hot) {
-  g.cameras.forEach((c, i) => {
-    if (!c.spot || g.spots[c.spot].heat > hot) place(g, i, best(g).id);
-  });
-}
-
-export function playDay(player, seed) {
+export function playDay(play, seed) {
   const g = newGame(seed);
-  // Players act once a second, about as fast as a person.
-  for (let i = 0; !g.over; i++) {
-    if (i % Math.round(1 / STEP) === 0) player(g);
+  play(g);
+  startDay(g);
+  // Players act every two seconds, about as fast as a person.
+  for (let i = 1; g.phase !== 'over'; i++) {
+    if (i % Math.round(2 / STEP) === 0) play(g);
     step(g);
     g.events = [];
   }
