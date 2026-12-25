@@ -135,6 +135,9 @@ world.addEventListener('wheel', e => { e.preventDefault(); view.zoom(Math.exp(-e
 $('zoom-in').addEventListener('click', () => view.zoom(1.5));
 $('zoom-out').addEventListener('click', () => view.zoom(1 / 1.5));
 
+// iOS ignores the page's own zoom limit, so stop it zooming the whole page.
+addEventListener('gesturestart', e => e.preventDefault());
+
 addEventListener('keydown', e => {
   if (!drag?.keys) return;
   const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -295,6 +298,7 @@ function boot(saved) {
   if (saved?.open && saved.g?.lanes) {
     g = saved.g; open = true;
     $('panel').hidden = true;
+    addEventListener('pointerup', startAudio, { once: true }); // no start button this time
   } else say('Ready when you are.');
   layout();
   hud();

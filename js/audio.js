@@ -1,6 +1,8 @@
 // Every sound is made here with Web Audio, so there are no files to load.
+let unlocked = false, silence = null;
 let ac, out, music, sfx, noise, timer, warmth;
 let nextStep = 0, stepIndex = 0, lastRegister = 0;
+const LEVEL = { music: 1.5, sfx: 0.55 };
 const on = { music: true, sfx: true };
 
 const TEMPO = 74, SIXTEENTH = 60 / TEMPO / 4;
@@ -14,26 +16,63 @@ const CHORDS = [
 const TUNE = [70, 72, 74, 75, 77, 79, 82];
 const hz = midi => 440 * 2 ** ((midi - 69) / 12);
 
+// Call from a tap. Phones only let sound begin inside one.
 export function startAudio() {
-  if (ac) { ac.resume(); return; }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  build(new AC());
-  nextStep = ac.currentTime + 0.1;
-  timer = setInterval(() => {
-    while (ac.state === 'running' && nextStep < ac.currentTime + 0.4) advance();
-  }, 100);
-  document.addEventListener('visibilitychange', () => document.hidden ? ac.suspend() : ac.resume());
+  unlocked = true;
+  playInSilentMode();
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    build(new AC());
+    timer = setInterval(() => {
+      if (ac.state !== 'running') return;
+      // After a pause, pick up from now instead of rushing through missed notes.
+      if (nextStep < ac.currentTime) nextStep = ac.currentTime + 0.05;
+      while (nextStep < ac.currentTime + 0.4) advance();
+    }, 100);
+  }
+  wake();
 }
+
+function wake() {
+  if (!unlocked || document.hidden) return;
+  if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+  if (silence?.paused) silence.play().catch(() => {});
+}
+
+// iPhones mute Web Audio when the ringer is off, unless the page says that it
+// plays media. Before iOS 17 the only way to say so is to play an audio element.
+function playInSilentMode() {
+  if (navigator.audioSession) {
+    try { navigator.audioSession.type = 'playback'; } catch { /* not allowed here */ }
+  } else if (!silence && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) {
+    const rate = 8000, bytes = new Uint8Array(44 + rate), v = new DataView(bytes.buffer);
+    const text = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF'); v.setUint32(4, 36 + rate, true); text(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); text(36, 'data'); v.setUint32(40, rate, true);
+    bytes.fill(128, 44);
+    silence = new Audio(URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })));
+    silence.loop = true;
+  }
+}
+
+// A call, a locked screen or another app can stop the sound at any time. iOS
+// often refuses to restart it on its own, so every tap tries again.
+for (const type of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, true);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) wake();
+  else { ac?.suspend().catch(() => {}); silence?.pause(); }
+});
 
 function build(context) {
   ac = context;
   out = ac.createDynamicsCompressor();
   out.threshold.value = -14;
   out.connect(ac.destination);
-  music = ac.createGain(); music.gain.value = on.music ? 0.9 : 0;
-  sfx = ac.createGain(); sfx.gain.value = on.sfx ? 0.55 : 0; sfx.connect(out);
-  warmth = ac.createBiquadFilter(); warmth.type = 'lowpass'; warmth.frequency.value = 2600;
+  music = ac.createGain(); music.gain.value = on.music ? LEVEL.music : 0;
+  sfx = ac.createGain(); sfx.gain.value = on.sfx ? LEVEL.sfx : 0; sfx.connect(out);
+  warmth = ac.createBiquadFilter(); warmth.type = 'lowpass'; warmth.frequency.value = 3400;
   music.connect(warmth).connect(out);
 
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
@@ -70,21 +109,24 @@ function advance() {
   const step = stepIndex % 16, bar = Math.floor(stepIndex / 16), chord = CHORDS[bar % 4];
   // Late off-beats give it the lazy swing.
   const t = nextStep + (step % 4 === 2 ? SIXTEENTH * 0.35 : 0) + Math.random() * 0.012;
-  const drums = bar >= 2 && bar % 16 !== 15;
+  const drums = bar >= 1 && bar % 16 !== 15;
   if (step === 0 || step === 7) chord.notes.forEach((n, i) => {
     const o = tone(music, 'triangle', hz(n), t + i * 0.014, step ? 1.1 : 2.3, step ? 0.05 : 0.085, { attack: 0.015 });
     o.detune.setValueAtTime(-7, t); o.detune.linearRampToValueAtTime(7, t + 1.6); // tape wobble
     tone(music, 'sine', hz(n + 12), t + i * 0.014, 0.6, 0.016);
   });
-  if (step === 0 || step === 10) tone(music, 'sine', hz(chord.bass), t, step ? 0.5 : 1, 0.26, { attack: 0.02 });
+  if (step === 0 || step === 10) tone(music, 'sine', hz(chord.bass), t, step ? 0.5 : 1, 0.2, { attack: 0.02 });
+  // Phone speakers cannot play the bass itself, so its upper notes hint at it.
+  if (step === 0 || step === 10) tone(music, 'triangle', hz(chord.bass + 24), t, step ? 0.4 : 0.7, 0.07, { attack: 0.02 });
   if (drums) {
-    if (step === 0 || step === 8 || (step === 11 && bar % 2)) tone(music, 'sine', 115, t, 0.2, 0.42, { glide: 42 });
+    if (step === 0 || step === 8 || (step === 11 && bar % 2)) tone(music, 'sine', 115, t, 0.2, 0.34, { glide: 42 });
+    if (step === 0 || step === 8) hiss(music, 'bandpass', 900, t, 0.03, 0.2);
     if (step === 4 || step === 12) { hiss(music, 'bandpass', 1700, t, 0.15, 0.24); tone(music, 'triangle', 190, t, 0.08, 0.1); }
     if (step % 2 === 0) hiss(music, 'highpass', 6500, t, 0.045, step % 4 ? 0.09 : 0.05);
   }
-  if (bar >= 4 && bar % 8 < 6 && step % 2 === 0 && Math.random() < 0.2) {
+  if (bar >= 1 && bar % 8 < 6 && step % 2 === 0 && Math.random() < 0.2) {
     const n = hz(TUNE[Math.floor(Math.random() * TUNE.length)]);
-    for (const [late, level] of [[0, 0.06], [SIXTEENTH * 3, 0.024], [SIXTEENTH * 6, 0.01]])
+    for (const [late, level] of [[0, 0.08], [SIXTEENTH * 3, 0.032], [SIXTEENTH * 6, 0.013]])
       tone(music, 'sine', n, t + late, 0.8, level, { attack: 0.01 });
   }
   nextStep += SIXTEENTH;
@@ -128,13 +170,14 @@ export const play = {
   finish() { if (ready()) [67, 70, 74, 79].forEach((n, i) => tone(sfx, 'triangle', hz(n), ac.currentTime + i * 0.13, 0.8, 0.16)); },
 };
 
+export const audioState = () => ({ state: ac?.state, out });
 export const isOn = kind => on[kind];
 export function setOn(kind, value) {
   on[kind] = value;
-  if (ac) (kind === 'music' ? music : sfx).gain.setTargetAtTime(value ? { music: 0.9, sfx: 0.55 }[kind] : 0, ac.currentTime, 0.05);
+  if (ac) (kind === 'music' ? music : sfx).gain.setTargetAtTime(value ? LEVEL[kind] : 0, ac.currentTime, 0.05);
 }
 // The music gets darker and softer after sunset.
-export function setNight(dark) { if (warmth) warmth.frequency.setTargetAtTime(2600 - dark * 1300, ac.currentTime, 0.5); }
+export function setNight(dark) { if (warmth) warmth.frequency.setTargetAtTime(3400 - dark * 1500, ac.currentTime, 0.5); }
 
 // Renders the score to a buffer so that levels can be checked without speakers.
 export async function preview(seconds = 24) {
