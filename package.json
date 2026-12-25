@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "npx http-server -c-1 .",
+    "start": "npx http-server -c-1 public",
     "test": "node --test test/sim.test.js",
     "balance": "node test/balance.js"
   }

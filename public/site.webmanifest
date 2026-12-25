@@ -1,0 +1,27 @@
+{
+  "name": "Revenue Raisers",
+  "short_name": "Revenue",
+  "description": "Hide speed cameras around a busy city, catch drivers in the flash and meet your revenue target before sunrise. A satirical browser game for phones.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3c766",
+  "theme_color": "#262c3d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

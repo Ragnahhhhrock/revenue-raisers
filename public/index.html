@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Revenue Raisers: hide the speed cameras, raise the revenue</title>
+<meta name="description" content="Hide speed cameras around a busy city, catch drivers in the flash and meet your revenue target before sunrise. A satirical browser game for phones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#262c3d">
+<link rel="canonical" href="https://revenueraisers.30products30days.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_AU">
+<meta property="og:site_name" content="Revenue Raisers">
+<meta property="og:url" content="https://revenueraisers.30products30days.com/">
+<meta property="og:title" content="Revenue Raisers">
+<meta property="og:description" content="Hide speed cameras around a busy city, catch drivers in the flash and meet your revenue target before sunrise. A satirical browser game for phones.">
+<meta property="og:image" content="https://revenueraisers.30products30days.com/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A hidden speed camera flashes a car on a city road at night.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Revenue Raisers", "url": "https://revenueraisers.30products30days.com/", "image": "https://revenueraisers.30products30days.com/share.jpg", "description": "Hide speed cameras around a busy city, catch drivers in the flash and meet your revenue target before sunrise. A satirical browser game for phones.", "inLanguage": "en-AU", "genre": ["Strategy", "Satire"], "gamePlatform": "Web browser", "applicationCategory": "GameApplication", "operatingSystem": "Any", "author": {"@type": "Person", "name": "Mal Gordon", "url": "https://malgordon.com/"}}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="world" aria-label="City map. Drag to look around, pinch to zoom."></canvas>
+
+  <header id="hud">
+    <div id="limit" aria-label="Speed limit">60</div>
+    <div class="money">
+      <strong id="money">$0</strong>
+      <span id="target"></span>
+      <div class="bar"><i id="progress"></i></div>
+    </div>
+    <div id="clock" aria-label="Time of day"><i></i><span>06:00</span></div>
+  </header>
+
+  <nav id="tools">
+    <button id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="music" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+    <button id="sfx" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+  </nav>
+
+  <footer id="tray">
+    <button id="go" hidden>Start the day</button>
+    <div id="readout" hidden>
+      <b id="verdict"></b>
+      <div class="meter"><span>View</span><div><i id="m-view"></i></div></div>
+      <div class="meter"><span>Hidden</span><div><i id="m-hidden"></i></div></div>
+      <small id="m-traffic"></small>
+    </div>
+    <p id="ticker" aria-live="polite"></p>
+    <div id="cards"></div>
+  </footer>
+
+  <section id="panel" role="dialog" aria-labelledby="panel-title">
+    <div>
+      <h1 id="panel-title">Revenue Raisers</h1>
+      <div id="panel-body">
+        <p>One city. One day. Fine as many drivers as you can.</p>
+        <ul>
+          <li><b>Scout the map,</b> then drag a camera vehicle beside a busy road.</li>
+          <li><b class="key yellow">Yellow road</b> is what the camera can see. Bushes and buildings block it.</li>
+          <li><b class="key red">Red road</b> is where drivers can see you and slow down.</li>
+          <li><b>Hide well, but not too well.</b> Move on when the red ring fills, because word is out.</li>
+        </ul>
+      </div>
+      <button id="play">Scout the city</button>
+      <p id="about"><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#FFD21F;color:#0F1B3D;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a>
+      <a href="/privacy/">Privacy</a></p>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

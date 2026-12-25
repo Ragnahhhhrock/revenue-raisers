@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://revenueraisers.30products30days.com/sitemap.xml

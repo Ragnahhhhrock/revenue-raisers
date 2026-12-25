@@ -1,6 +1,6 @@
-import { BENDS } from '../js/city.js';
-import { problem, survey } from '../js/sight.js';
-import { DAY, STEP, TYPES, canUse, deploy, dropLimit, heatAt, move, newGame, spare, startDay, step } from '../js/sim.js';
+import { BENDS } from '../public/js/city.js';
+import { problem, survey } from '../public/js/sight.js';
+import { DAY, STEP, TYPES, canUse, deploy, dropLimit, heatAt, move, newGame, spare, startDay, step } from '../public/js/sim.js';
 
 // A fixed sample of places to stand, surveyed once per vehicle.
 let seed = 99;

@@ -17,9 +17,11 @@ A mobile-first isometric game about hiding speed cameras in a busy city. It is s
 
 ## Layout
 
-- `js/city.js`: roads, crossings and scenery
-- `js/sight.js`: lines of sight, for cameras and for drivers
-- `js/sim.js`: traffic, fines and the day; no DOM, plain JSON state
-- `js/render.js`: canvas drawing, night lighting and flashes
-- `js/audio.js`: synthesised music and sound effects
-- `js/main.js`: input, read-outs and game loop
+- `public/js/city.js`: roads, crossings and scenery
+- `public/js/sight.js`: lines of sight, for cameras and for drivers
+- `public/js/sim.js`: traffic, fines and the day; no DOM, plain JSON state
+- `public/js/render.js`: canvas drawing, night lighting and flashes
+- `public/js/audio.js`: synthesised music and sound effects
+- `public/js/main.js`: input, read-outs and game loop
+
+`worker.js` and `wrangler.toml` publish `public/` to Cloudflare.

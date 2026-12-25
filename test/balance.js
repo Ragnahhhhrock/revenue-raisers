@@ -1,4 +1,4 @@
-import { TARGETS } from '../js/sim.js';
+import { TARGETS } from '../public/js/sim.js';
 import { places, playDay, players } from './players.js';
 
 const DAYS = Number(process.argv[2]) || 5;

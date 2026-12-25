@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OBSTACLES, ROADS, nearest } from '../js/city.js';
-import { problem, survey } from '../js/sight.js';
+import { OBSTACLES, ROADS, nearest } from '../public/js/city.js';
+import { problem, survey } from '../public/js/sight.js';
 import {
   LIMIT_COST, LOW_LIMIT, TYPES, canUse, darkness, deploy, dropLimit, heatAt, move, newGame, price, recall, spare, startDay, step,
-} from '../js/sim.js';
+} from '../public/js/sim.js';
 import { places, playDay, players } from './players.js';
 
 const total = (name, key, days = 6) => Array.from({ length: days }, (_, i) => playDay(players[name], i + 1)[key]).reduce((a, b) => a + b);

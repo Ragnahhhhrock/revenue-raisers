@@ -60,3 +60,11 @@ h1 { margin: 0 0 10px; font-size: min(38px, 9.4vw); line-height: 1; font-weight:
 #panel dd { margin: 0; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
 #panel .total { font-size: 44px; line-height: 1; font-weight: 900; margin-bottom: 4px; }
 #play { width: 100%; min-height: 54px; padding-top: 4px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 19px; font-weight: 800; }
+#panel #about { margin: 16px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; }
+#about > a:last-child { color: inherit; padding: 10px 0; }
+@media (max-height: 700px) {
+  #panel > div { padding: 16px 18px; }
+  #panel ul { gap: 7px; margin-bottom: 14px; line-height: 1.25; }
+  #panel p { margin-bottom: 9px; }
+  #panel #about { margin-top: 11px; }
+}
